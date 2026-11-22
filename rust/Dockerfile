@@ -1,4 +1,4 @@
-ARG rust_version=1.98.1
+ARG rust_version=1.100.0
 
 FROM rust:${rust_version}-trixie
 
