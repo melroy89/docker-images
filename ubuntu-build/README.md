@@ -4,9 +4,9 @@ A general-purpose Ubuntu 26.04 LTS image for building, testing, and packaging so
 
 | Area | Included tools |
 | --- | --- |
-| C and C++ | GCC and G++ 16.2, Clang and LLVM 23, LLD, LLDB, GDB, binutils, NASM, ccache, Clang Format, Clang Tidy |
+| C and C++ | GCC and G++ 16.2, Clang and LLVM 23 with sanitizer runtimes, LLD, LLDB, GDB, binutils, NASM, ccache, Clang Format, Clang Tidy, Cppcheck |
 | Build systems | Make, CMake, Ninja, Meson, pkg-config, Autoconf, Automake, Libtool, gettext, Bison, Flex, gperf |
-| Languages | Python with pip and venv, Go, and Rust with Cargo, rustfmt, and Clippy |
+| Languages | Python with development headers, pip, and venv, Go, and Rust with Cargo, rustfmt, and Clippy |
 | CI utilities | Git, Git LFS, curl, wget, SSH client, rsync, GnuPG, jq, ShellCheck, and common archive tools |
 | Packaging and native development | dpkg-dev, debhelper, fakeroot, headers for glibc, OpenSSL, zlib, zstd, libffi, libelf and libdw, plus pahole, bc, cpio, and kmod |
 

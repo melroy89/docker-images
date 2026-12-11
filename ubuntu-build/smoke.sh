@@ -17,6 +17,10 @@ done
 printf '#include <stdio.h>\nint main(void) { return puts("C smoke") < 0; }\n' > hello.c
 cc hello.c -o hello-c
 [[ $(./hello-c) == "C smoke" ]]
+clang -fsanitize=address hello.c -o hello-asan
+[[ $(ASAN_OPTIONS=detect_leaks=0 ./hello-asan) == "C smoke" ]]
+cppcheck --version
+cppcheck --quiet --error-exitcode=1 --enable=warning,performance,portability hello.c
 
 cat > hello.cpp <<'EOF'
 #include <iostream>
@@ -40,6 +44,18 @@ ctest --test-dir build --output-on-failure
 
 python3 -m venv venv
 venv/bin/python -m pip --version
+cat > native_smoke.c <<'EOF'
+#include <Python.h>
+static struct PyModuleDef module = {
+    PyModuleDef_HEAD_INIT, "native_smoke", NULL, -1, NULL
+};
+PyMODINIT_FUNC PyInit_native_smoke(void) { return PyModule_Create(&module); }
+EOF
+read -r -a python_includes <<< "$(python3-config --includes)"
+cc -shared -fPIC "${python_includes[@]}" native_smoke.c \
+    -o "native_smoke$(python3-config --extension-suffix)"
+venv/bin/python -c 'import native_smoke'
+
 printf 'package main\nimport "fmt"\nfunc main() { fmt.Println("Go smoke") }\n' > hello.go
 [[ $(readlink -f "$(command -v go)") == "$(readlink -f /usr/bin/go)" ]]
 [[ $(readlink -f "$(command -v gofmt)") == "$(readlink -f /usr/bin/gofmt)" ]]

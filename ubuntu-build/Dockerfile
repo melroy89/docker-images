@@ -22,9 +22,10 @@ RUN set -eu; \
         > /etc/apt/sources.list.d/llvm.list; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-        binutils ccache clang-23 clang-format-23 clang-tidy-23 gdb lld-23 lldb-23 llvm-23 nasm \
+        binutils ccache clang-23 clang-format-23 clang-tidy-23 cppcheck gdb \
+        libclang-rt-23-dev lld-23 lldb-23 llvm-23 nasm \
         autoconf automake bison cmake flex gettext gperf libtool make meson ninja-build pkg-config \
-        cargo golang-go python3 python3-pip python3-venv rust-clippy rustc rustfmt \
+        cargo golang-go python3 python3-dev python3-pip python3-venv rust-clippy rustc rustfmt \
         file git git-lfs jq openssh-client patch rsync shellcheck wget xz-utils zip unzip zstd \
         bc cpio debhelper dpkg-dev fakeroot kmod pahole \
         libc6-dev libdw-dev libelf-dev libffi-dev libgmp10 libisl23 libmpc3 libmpfr6 \
