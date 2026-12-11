@@ -48,7 +48,8 @@ default:
   resource_group: build-pool-4
 
 # Shared build & push logic. Jobs set: BUILD_DIR, IMAGE_NAME, BUILD_ARGS
-# and optionally DOCKERFILE (defaults to "Dockerfile").
+# and optionally DOCKERFILE (defaults to "Dockerfile"), IMAGE_SMOKE_TEST
+# (a Bash script in BUILD_DIR), and IMAGE_DATED_TAG (set to "true").
 # --pull ensures we always build on top of the latest (patched) base image,
 # while still reusing the local layer cache when the base digest is unchanged.
 .docker-build:
@@ -67,12 +68,42 @@ default:
         -t $CI_REGISTRY_IMAGE/$IMAGE_NAME \
         -t $DOCKERHUB_REGISTRY/$DOCKERHUB_USERNAME/$IMAGE_NAME \
         -f $DOCKERFILE .
+    - |
+      if [ -n "${IMAGE_SMOKE_TEST:-}" ]; then
+        docker run --rm --network none -i "$CI_REGISTRY_IMAGE/$IMAGE_NAME" \
+          bash -se < "$IMAGE_SMOKE_TEST"
+      fi
     # Re-authenticate against both registries: the build above can easily take
     # 30+ minutes, so do not rely on the login from before_script still being
     # good. Cheap (a couple of seconds) compared to redoing the build.
     - !reference [.registry-login, script]
+    - |
+      if [ "${IMAGE_DATED_TAG:-}" = "true" ]; then
+        published_date=$(date -u -d "$CI_PIPELINE_CREATED_AT" +%Y%m%d)
+        dated_image="$IMAGE_NAME-$published_date-$CI_PIPELINE_IID"
+        for registry in "$CI_REGISTRY_IMAGE" "$DOCKERHUB_REGISTRY/$DOCKERHUB_USERNAME"; do
+          docker tag "$registry/$IMAGE_NAME" "$registry/$dated_image"
+          docker push "$registry/$dated_image"
+        done
+      fi
     - docker push $CI_REGISTRY_IMAGE/$IMAGE_NAME
     - docker push $DOCKERHUB_REGISTRY/$DOCKERHUB_USERNAME/$IMAGE_NAME
+
+ubuntu-build:build:
+  extends:
+    - .docker-build
+    - .pool-4
+  variables:
+    BUILD_DIR: ubuntu-build
+    IMAGE_NAME: ubuntu-build:26.04
+    IMAGE_SMOKE_TEST: smoke.sh
+    IMAGE_DATED_TAG: "true"
+    BUILD_ARGS: --platform linux/amd64 --label org.opencontainers.image.revision=${CI_COMMIT_SHA}
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"'
+    - changes:
+        - ubuntu-build/**/*
+        - .gitlab-ci.yml
 
 pnpm-alpine:build:
   extends:

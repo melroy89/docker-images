@@ -4,6 +4,7 @@ These are various Docker images by Melroy (also uploaded to [my Docker Hub](http
 
 ## Images
 
+- [Ubuntu Build](./ubuntu-build): A general-purpose Ubuntu LTS CI image with GCC 16.2, LLVM 23, Python, Go, Rust, and common build and packaging tools.
 - [CMake](./cmake): A Debian slim base image with CMake, Boost, Ninja, Doxygen and Cppcheck pre-installed. Including also: `cpplint`, `valgrind`, `pip`, `clang-format` and more.
 - [GTK, Gtkmm, Cmake](./gtk-cmake-ninja): Based on the CMake image (see above). However, with GTK and Gtkmm (C++), both GTK3 and GTK4 dev packages are pre-installed. With all the same tools like Ninja, Doxygen, etc from the CMake image.
 - [pnpm](./pnpm): A Node.js alpine base image with `pnpm` (npm replacement) pre-installed. Ideal for CI/CD runs.
@@ -14,6 +15,7 @@ These are various Docker images by Melroy (also uploaded to [my Docker Hub](http
 For example:
 
 ```sh
+docker pull registry.melroy.org/melroy/docker-images/ubuntu-build:26.04
 docker pull registry.melroy.org/melroy/docker-images/gtk-cmake-ninja:trixie
 docker pull registry.melroy.org/melroy/docker-images/cmake:trixie-cppcheck-2.21.0
 docker pull registry.melroy.org/melroy/docker-images/pnpm:26
