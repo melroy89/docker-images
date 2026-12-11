@@ -1,5 +1,5 @@
 FROM gcc:16.2.0-trixie@sha256:05005d4d1cb504925eb8241930b9fb8c8ade4b09d031b14943781391d6086cde AS gcc
-FROM ubuntu:26.04
+FROM ubuntu:26.04 AS toolchain
 
 ARG build_date
 LABEL org.opencontainers.image.title="Ubuntu build environment" \
@@ -22,9 +22,9 @@ RUN set -eu; \
         > /etc/apt/sources.list.d/llvm.list; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-        binutils ccache clang-23 clang-format-23 clang-tidy-23 cppcheck gdb \
+        binutils ccache clang-23 clang-format-23 clang-tidy-23 gdb \
         libclang-rt-23-dev lld-23 lldb-23 llvm-23 nasm \
-        autoconf automake bison cmake flex gettext gperf libtool make meson ninja-build pkg-config \
+        autoconf automake bison flex gettext gperf libtool make meson ninja-build pkg-config \
         cargo golang-go python3 python3-dev python3-pip python3-venv rust-clippy rustc rustfmt \
         file git git-lfs jq openssh-client patch rsync shellcheck wget xz-utils zip unzip zstd \
         bc cpio debhelper dpkg-dev fakeroot kmod pahole \
@@ -45,4 +45,37 @@ RUN set -eu; \
     install -d /usr/share/ubuntu-build; \
     dpkg-query -W -f='${binary:Package}\t${Version}\n' > /usr/share/ubuntu-build/packages.tsv
 
-ENV PATH="/usr/lib/llvm-23/bin:${PATH}" LANG=C.UTF-8
+ARG cmake_version=4.5.1
+ARG cmake_sha256=83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d
+RUN set -eu; \
+    curl --fail --silent --show-error --location \
+        "https://github.com/Kitware/CMake/releases/download/v${cmake_version}/cmake-${cmake_version}-linux-x86_64.tar.gz" \
+        -o /tmp/cmake.tar.gz; \
+    printf '%s  %s\n' "$cmake_sha256" /tmp/cmake.tar.gz | sha256sum --check; \
+    install -d /opt/cmake; \
+    tar -xzf /tmp/cmake.tar.gz -C /opt/cmake --strip-components=1; \
+    rm /tmp/cmake.tar.gz
+
+ENV PATH="/opt/cmake/bin:/usr/lib/llvm-23/bin:${PATH}" LANG=C.UTF-8
+
+FROM toolchain AS cppcheck
+ARG cppcheck_version=2.22.0
+ARG cppcheck_sha256=d74945deb2d50393430e07596b766f8a779512c7f60dac2a30ea64e059ece57b
+RUN --mount=type=cache,target=/root/.cache/ccache set -eu; \
+    curl --fail --silent --show-error --location \
+        "https://codeload.github.com/cppcheck-opensource/cppcheck/tar.gz/refs/tags/${cppcheck_version}" \
+        -o /tmp/cppcheck.tar.gz; \
+    printf '%s  %s\n' "$cppcheck_sha256" /tmp/cppcheck.tar.gz | sha256sum --check; \
+    install -d /tmp/cppcheck-source; \
+    tar -xzf /tmp/cppcheck.tar.gz -C /tmp/cppcheck-source --strip-components=1; \
+    cmake -S /tmp/cppcheck-source -B /tmp/cppcheck-build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/cppcheck \
+        -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DUSE_MATCHCOMPILER=ON; \
+    cmake --build /tmp/cppcheck-build --parallel 4; \
+    cmake --install /tmp/cppcheck-build --strip; \
+    install -Dm644 /tmp/cppcheck-source/COPYING /opt/cppcheck/share/licenses/cppcheck/COPYING; \
+    test "$(/opt/cppcheck/bin/cppcheck --version)" = "Cppcheck $cppcheck_version"
+
+FROM toolchain
+COPY --from=cppcheck /opt/cppcheck/ /opt/cppcheck/
+ENV PATH="/opt/cppcheck/bin:${PATH}"

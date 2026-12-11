@@ -19,6 +19,7 @@ cc hello.c -o hello-c
 [[ $(./hello-c) == "C smoke" ]]
 clang -fsanitize=address hello.c -o hello-asan
 [[ $(ASAN_OPTIONS=detect_leaks=0 ./hello-asan) == "C smoke" ]]
+[[ $(cppcheck --version) == "Cppcheck 2.22.0" ]]
 cppcheck --version
 cppcheck --quiet --error-exitcode=1 --enable=warning,performance,portability hello.c
 
@@ -38,6 +39,7 @@ enable_testing()
 add_test(NAME hello-llvm COMMAND hello-llvm)
 set_tests_properties(hello-llvm PROPERTIES PASS_REGULAR_EXPRESSION "C\\+\\+ smoke")
 EOF
+[[ $(cmake --version | sed -n '1p') == "cmake version 4.5.1" ]]
 cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++
 cmake --build build
 ctest --test-dir build --output-on-failure
