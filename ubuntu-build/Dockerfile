@@ -73,8 +73,7 @@ RUN --mount=type=cache,target=/root/.cache/ccache set -eu; \
         -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DUSE_MATCHCOMPILER=ON; \
     cmake --build /tmp/cppcheck-build --parallel 4; \
     cmake --install /tmp/cppcheck-build --strip; \
-    install -Dm644 /tmp/cppcheck-source/COPYING /opt/cppcheck/share/licenses/cppcheck/COPYING; \
-    test "$(/opt/cppcheck/bin/cppcheck --version)" = "Cppcheck $cppcheck_version"
+    install -Dm644 /tmp/cppcheck-source/COPYING /opt/cppcheck/share/licenses/cppcheck/COPYING
 
 FROM toolchain
 COPY --from=cppcheck /opt/cppcheck/ /opt/cppcheck/

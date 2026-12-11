@@ -33,4 +33,4 @@ build:
 FROM danger89/ubuntu-build:26.04
 ```
 
-The `26.04` tag follows refreshed builds. Each published build also has a `26.04-YYYYMMDD-<pipeline-iid>` tag. Use the registry digest to keep CI on exactly the same image until you choose to update it.
+The `26.04` tag follows the latest published build. Set your CI runner to refresh the image before each job when using a local image cache.
