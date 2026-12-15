@@ -22,6 +22,7 @@ RUN apt update && \
         libx11-dev libxcursor-dev libxi-dev libxkbcommon-dev libxkbcommon-x11-0 libxrandr-dev libwayland-dev \
         libgl1-mesa-dev libgl1-mesa-dri \
         procps python3 time xvfb && \
+      apt install -y --no-install-recommends skopeo umoci && \
       apt clean && \
       rm -rf /var/lib/apt/lists/*
 
