@@ -3,7 +3,7 @@ ARG debian_version=trixie
 
 FROM node:${node_version}-${debian_version}-slim
 
-ARG pnpm_version=latest
+ARG pnpm_version=12.29.0
 ARG build_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
 LABEL org.opencontainers.image.title="Node.js image Debian with pnpm" \

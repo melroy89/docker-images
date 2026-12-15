@@ -2,7 +2,7 @@ ARG node_version=current
 
 FROM node:${node_version}-alpine
 
-ARG pnpm_version=latest
+ARG pnpm_version=12.29.0
 ARG build_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
 LABEL org.opencontainers.image.title="Node.js image alpine with pnpm" \

@@ -1,9 +1,9 @@
-ARG rust_version=1.100.0
+ARG rust_version=1.100.1
 
 FROM rust:${rust_version}-trixie
 
-ARG pnpm_version=latest
-ARG node_version=26.13.1
+ARG pnpm_version=12.29.0
+ARG node_version=26.15.0
 ARG build_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
 LABEL org.opencontainers.image.title="Rust image with Node.js" \
